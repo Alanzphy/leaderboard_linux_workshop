@@ -30,17 +30,27 @@ const server = http.createServer((req, res) => {
             </head>
             <body>
                 <h1>👨‍💻 Terminal de Control 👩‍💻</h1>
-                <h2>Vigilantes en Línea</h2>
+                <h2>Vigilantes en Línea: <span id="contador">0</span></h2>
                 <ul id="lista"></ul>
                 
                 <script>
+                    let count = 0;
                     // Esta magia hace que la pantalla se actualice sola cada 2 segundos 
                     // sin que tú tengas que recargar la página en el proyector.
                     setInterval(async () => {
                         try {
                             const res = await fetch('/api/alumnos');
                             const data = await res.json();
-                            document.getElementById('lista').innerHTML = data.map(nombre => '<li>✅ ' + nombre + '</li>').join('');
+                            if (data.length > count) {
+                                document.getElementById('contador').textContent = data.length;
+                                const ul = document.getElementById('lista');
+                                for (let i = count; i < data.length; i++) {
+                                    const li = document.createElement('li');
+                                    li.textContent = '✅ ' + data[i];
+                                    ul.appendChild(li);
+                                }
+                                count = data.length;
+                            }
                         } catch(e) {}
                     }, 2000);
                 </script>
